@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Debt Assessment Tool</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --soft: #eef2ff;
+      --primary: #374151;
+      --very-low: #e8f5e9;
+      --low: #f1f8e9;
+      --moderate: #fff8e1;
+      --high: #ffebee;
+      --very-high: #ffcdd2;
+      --warning: #fff3cd;
+      --danger: #fde2e2;
+      --good: #e6fffa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 16px 22px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 0;
+      color: #d1d5db;
+      max-width: 1100px;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 14px 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 10px;
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    @media (max-width: 900px) {
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+    }
+
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    h3 { margin: 10px 0 6px; font-size: 15px; }
+    h4 { margin: 8px 0 4px; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: white;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: #111827;
+      color: white;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 12px;
+      margin: 2px 3px 2px 0;
+    }
+
+    button.secondary { background: #4b5563; }
+    button.light { background: #e5e7eb; color: #111827; }
+    button.danger { background: #b91c1c; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+
+    .pill.temporal { background: #ecfeff; color: #155e75; }
+    .pill.flag { background: var(--warning); color: #7c2d12; }
+    .pill.danger { background: var(--danger); color: #7f1d1d; }
+    .pill.good { background: var(--good); color: #115e59; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 12px;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+
+    .score-cell { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .question {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 7px;
+      margin-bottom: 6px;
+      background: #fbfdff;
+      display: grid;
+      grid-template-columns: minmax(300px, 1.35fr) minmax(420px, 2fr);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .question-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .question-title strong { font-size: 12px; line-height: 1.25; }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(66px, 1fr));
+      gap: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .question { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .scale { grid-template-columns: 1fr; }
+    }
+
+    .scale label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 5px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 11px;
+      cursor: pointer;
+      background: white;
+      white-space: nowrap;
+    }
+
+    .scale input { margin: 0; transform: scale(0.9); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .tab {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .tab.active {
+      background: #111827;
+      color: white;
+    }
+
+    .band-very-low { background: var(--very-low); }
+    .band-low { background: var(--low); }
+    .band-moderate { background: var(--moderate); }
+    .band-high { background: var(--high); }
+    .band-very-high { background: var(--very-high); }
+
+    .flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-number {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 3px 0;
+    }
+
+    .small { font-size: 12px; }
+
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      padding: 8px;
+      border-radius: 9px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .ok-notice {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 8px;
+      border-radius: 9px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .danger-notice {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      padding: 8px;
+      border-radius: 9px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 0 18px 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Knowledge Debt Assessment Tool</h1>
+    <p>
+      Local prototype for validating one assessment instance with one or multiple respondents. Scores are diagnostic signals of Knowledge Debt presence, not statistically validated measurements.
+    </p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Assessment Instance</h2>
+      <div class="grid">
+        <div class="span-6">
+          <label for="projectName">Project / case study name</label>
+          <input id="projectName" type="text" placeholder="Example: Project Alpha" />
+        </div>
+        <div class="span-6">
+          <label for="respondentName">Respondent name or role</label>
+          <input id="respondentName" type="text" placeholder="Example: PM, Developer, QA, Architect" />
+        </div>
+      </div>
+      <div style="margin-top:12px;" class="flex">
+        <button id="newRespondentBtn">Start / Save Current Respondent</button>
+        <button id="clearCurrentBtn" class="light">Clear Current Answers</button>
+        <button id="loadDemoBtn" class="secondary">Load Demo Case</button>
+        <button id="resetAllBtn" class="danger">Reset All</button>
+      </div>
+      <p class="muted">
+        Use one respondent for a single-assessor diagnostic result, or add multiple respondents for aggregated project-level interpretation.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Questionnaire</h2>
+      <p class="muted">
+        All indicators are phrased as knowledge-related deficiencies. Therefore, higher frequency means stronger Knowledge Debt signal.
+      </p>
+      <div class="tabs" id="dimensionTabs"></div>
+      <div id="questionsContainer"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Respondents</h2>
+      <div id="respondentsContainer"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Results</h2>
+      <div id="resultsContainer"></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Interpretation Tables</h2>
+      <h3>KD score interpretation</h3>
+      <table>
+        <thead>
+          <tr><th>Score range</th><th>KD signal</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr class="band-very-low"><td>0.00–0.80</td><td>Very low</td><td>Knowledge-related deficiencies are largely not observed.</td></tr>
+          <tr class="band-low"><td>0.81–1.60</td><td>Low</td><td>Knowledge-related deficiencies appear occasionally.</td></tr>
+          <tr class="band-moderate"><td>1.61–2.40</td><td>Moderate</td><td>Knowledge-related deficiencies are visible and should be investigated.</td></tr>
+          <tr class="band-high"><td>2.41–3.20</td><td>High</td><td>Knowledge-related deficiencies are frequent and indicate likely KD presence.</td></tr>
+          <tr class="band-very-high"><td>3.21–4.00</td><td>Very high</td><td>Knowledge-related deficiencies are systematic, persistent, or strongly indicate KD presence.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Standard deviation interpretation</h3>
+      <table>
+        <thead>
+          <tr><th>SD range</th><th>Disagreement level</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.00–0.49</td><td>Low disagreement</td><td>Respondents broadly agree in their assessment.</td></tr>
+          <tr><td>0.50–0.99</td><td>Moderate disagreement</td><td>Some differences in respondent perception exist.</td></tr>
+          <tr><td>≥ 1.00</td><td>High disagreement</td><td>Respondents differ strongly; result should be interpreted with caution.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Range interpretation</h3>
+      <table>
+        <thead>
+          <tr><th>Range</th><th>Spread level</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.00–1.00</td><td>Low spread</td><td>Lowest and highest respondent scores are close.</td></tr>
+          <tr><td>1.01–1.99</td><td>Moderate spread</td><td>Respondents differ noticeably.</td></tr>
+          <tr><td>≥ 2.00</td><td>High spread</td><td>Respondents differ by at least two response categories.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Combined SD and range interpretation</h3>
+      <table>
+        <thead>
+          <tr><th>SD result</th><th>Range result</th><th>Combined interpretation</th><th>Suggested action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Low or moderate SD</td><td>Low or moderate range</td><td>Result is sufficiently stable.</td><td>Interpret score normally.</td></tr>
+          <tr><td>Low or moderate SD</td><td>High range</td><td>Possible isolated extreme response.</td><td>Review respondent-level scores.</td></tr>
+          <tr><td>High SD</td><td>Low or moderate range</td><td>General disagreement between respondents.</td><td>Interpret with caution.</td></tr>
+          <tr><td>High SD</td><td>High range</td><td>Unstable result.</td><td>Flag for review; avoid treating score as conclusive.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>6. Follow-up Direction Examples</h2>
+      <p class="muted">
+        These examples are not prescriptive mitigation measures. They illustrate how assessment results can guide further practitioner analysis and discussion.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Assessment result pattern</th><th>Possible interpretation</th><th>Example follow-up direction</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>High KMP score</td><td>KD signals are visible in knowledge capture, sharing, reuse, or maintenance.</td><td>Review lessons learned capture, repository use before new work, knowledge update responsibilities, and handover points.</td></tr>
+          <tr><td>High Knowledge Artifacts score</td><td>KD signals are visible in documentation or repository quality.</td><td>Review critical documentation for completeness, currency, clarity, consistency, and trustworthiness.</td></tr>
+          <tr><td>High Organizational Capabilities score</td><td>KD signals are related to systemic support for knowledge management.</td><td>Review ownership of KM activities, tool sufficiency, governance expectations, onboarding support, and prioritization of KM tasks.</td></tr>
+          <tr><td>High Business Outcomes score</td><td>Knowledge deficiencies may already affect project execution.</td><td>Investigate links between knowledge gaps and rework, delays, onboarding time, decision quality, and delivery issues.</td></tr>
+          <tr><td>High accumulation signal</td><td>Knowledge deficiencies appear persistent or recurring.</td><td>Identify unresolved recurring issues, create follow-up backlog items, and consider repeated assessment over time.</td></tr>
+          <tr><td>High SD or range</td><td>Respondents perceive KD differently or one response may be extreme.</td><td>Review respondent-level results and discuss whether differences are caused by role, project exposure, misunderstanding, or response validity.</td></tr>
+          <tr><td>Low overall KD but one high dimension</td><td>KD may be localized rather than general.</td><td>Focus follow-up analysis on the high-scoring dimension instead of treating the whole project as problematic.</td></tr>
+          <tr><td>High outcomes but low source dimensions</td><td>Negative outcomes may not be caused by KD.</td><td>Check whether delays, rework, or quality issues are caused by non-KD factors.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>7. Export</h2>
+      <button id="exportJsonBtn">Export JSON</button>
+      <button id="exportCsvBtn" class="secondary">Export Respondent Scores CSV</button>
+      <p class="muted">Exports are generated locally in your browser. No data is sent anywhere.</p>
+    </section>
+  </main>
+
+  <footer>
+    Prototype for local case study validation of the Knowledge Debt assessment approach. Use results as diagnostic signals, not as statistically validated thresholds.
+  </footer>
+
+  <script>
+    const scale = [
+      { label: 'Never', value: 0 },
+      { label: 'Rarely', value: 1 },
+      { label: 'Sometimes', value: 2 },
+      { label: 'Often', value: 3 },
+      { label: 'Always', value: 4 },
+    ];
+
+    const dimensions = [
+      {
+        id: 'kmp',
+        name: 'Knowledge Management Processes',
+        short: 'KMP',
+        indicators: [
+          'Knowledge is not captured after completion of key activities',
+          'Lessons learned are not documented as part of the workflow',
+          'Knowledge repositories are not structured or organized',
+          'Relevant knowledge is difficult to locate in repositories',
+          'Knowledge is primarily shared through informal channels',
+          'Available knowledge is not reused in project activities',
+          'Knowledge artifacts are not updated after changes in project or system',
+          'Outdated knowledge persists over extended periods'
+        ],
+        temporalIndexes: [7]
+      },
+      {
+        id: 'ka',
+        name: 'Knowledge Artifacts',
+        short: 'KA',
+        indicators: [
+          'Documentation is incomplete',
+          'Key knowledge artifacts are missing when needed',
+          'Documentation does not reflect the current state of the project/system',
+          'Knowledge artifacts are inconsistent across sources',
+          'Documentation is unclear or difficult to understand',
+          'Standard templates are not used for documentation',
+          'Knowledge artifacts are not considered reliable',
+          'Knowledge artifacts remain outdated throughout the project lifecycle'
+        ],
+        temporalIndexes: [7]
+      },
+      {
+        id: 'org',
+        name: 'Organizational Capabilities',
+        short: 'Org. Capabilities',
+        indicators: [
+          'Tools for knowledge storage and sharing are insufficient',
+          'Responsibilities for knowledge management are not clearly defined',
+          'Knowledge management practices are not enforced',
+          'Knowledge sharing is not encouraged within the organization',
+          'Knowledge management activities are deprioritized compared to delivery',
+          'Onboarding is not supported by structured knowledge artifacts',
+          'Knowledge is not effectively transferred between roles',
+          'Knowledge management practices degrade or are inconsistently applied over time'
+        ],
+        temporalIndexes: [7]
+      },
+      {
+        id: 'outcomes',
+        name: 'Business Outcomes',
+        short: 'Business Outcomes',
+        indicators: [
+          'Rework occurs due to missing or unclear knowledge',
+          'Tasks are delayed due to missing knowledge',
+          'Decisions are delayed due to insufficient information',
+          'Decisions are made based on incomplete or outdated knowledge',
+          'Onboarding of new team members takes longer than expected',
+          'Deliverables are negatively affected by knowledge gaps',
+          'Opportunities for improvement are not captured or reused',
+          'Similar knowledge-related issues recur across project phases'
+        ],
+        temporalIndexes: [7]
+      }
+    ];
+
+    const appState = {
+      activeDimension: 'kmp',
+      currentAnswers: {},
+      respondents: [],
+    };
+
+    const STORAGE_KEY = 'kd-assessment-tool-state-v1';
+
+    function allIndicatorKeys() {
+      const keys = [];
+      dimensions.forEach(dim => {
+        dim.indicators.forEach((_, index) => keys.push(`${dim.id}_${index}`));
+      });
+      return keys;
+    }
+
+    function temporalKeys() {
+      const keys = [];
+      dimensions.forEach(dim => {
+        dim.temporalIndexes.forEach(index => keys.push(`${dim.id}_${index}`));
+      });
+      return keys;
+    }
+
+    function round2(value) {
+      if (value === null || Number.isNaN(value) || value === undefined) return '';
+      return Math.round(value * 100) / 100;
+    }
+
+    function mean(values) {
+      const nums = values.filter(v => typeof v === 'number' && !Number.isNaN(v));
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function median(values) {
+      const nums = values.filter(v => typeof v === 'number' && !Number.isNaN(v)).sort((a, b) => a - b);
+      if (!nums.length) return null;
+      const mid = Math.floor(nums.length / 2);
+      return nums.length % 2 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+    }
+
+    function sampleSd(values) {
+      const nums = values.filter(v => typeof v === 'number' && !Number.isNaN(v));
+      if (nums.length < 2) return null;
+      const avg = mean(nums);
+      const variance = nums.reduce((sum, v) => sum + Math.pow(v - avg, 2), 0) / (nums.length - 1);
+      return Math.sqrt(variance);
+    }
+
+    function range(values) {
+      const nums = values.filter(v => typeof v === 'number' && !Number.isNaN(v));
+      if (!nums.length) return null;
+      return Math.max(...nums) - Math.min(...nums);
+    }
+
+    function getBand(score) {
+      if (score === null || score === undefined || Number.isNaN(score)) return { label: 'N/A', className: '', text: 'Not enough data' };
+      if (score <= 0.80) return { label: 'Very low', className: 'band-very-low', text: 'Knowledge-related deficiencies are largely not observed.' };
+      if (score <= 1.60) return { label: 'Low', className: 'band-low', text: 'Knowledge-related deficiencies appear occasionally.' };
+      if (score <= 2.40) return { label: 'Moderate', className: 'band-moderate', text: 'Knowledge-related deficiencies are visible and should be investigated.' };
+      if (score <= 3.20) return { label: 'High', className: 'band-high', text: 'Knowledge-related deficiencies are frequent and indicate likely KD presence.' };
+      return { label: 'Very high', className: 'band-very-high', text: 'Knowledge-related deficiencies are systematic, persistent, or strongly indicate KD presence.' };
+    }
+
+    function sdFlag(sd) {
+      if (sd === null) return { level: 'N/A', className: '', explanation: 'Not applicable for one respondent.' };
+      if (sd < 0.50) return { level: 'Low disagreement', className: 'good', explanation: 'Respondents broadly agree.' };
+      if (sd < 1.00) return { level: 'Moderate disagreement', className: 'flag', explanation: 'Some differences in perception exist.' };
+      return { level: 'High disagreement', className: 'danger', explanation: 'Respondents differ strongly; interpret with caution.' };
+    }
+
+    function rangeFlag(r) {
+      if (r === null) return { level: 'N/A', className: '', explanation: 'Not applicable for one respondent.' };
+      if (r <= 1.00) return { level: 'Low spread', className: 'good', explanation: 'Lowest and highest scores are close.' };
+      if (r < 2.00) return { level: 'Moderate spread', className: 'flag', explanation: 'Respondents differ noticeably.' };
+      return { level: 'High spread', className: 'danger', explanation: 'Respondents differ by at least two response categories.' };
+    }
+
+    function combinedFlag(sd, r) {
+      const s = sdFlag(sd).level;
+      const rg = rangeFlag(r).level;
+      if (s === 'N/A' || rg === 'N/A') return 'N/A';
+      if ((s === 'Low disagreement' || s === 'Moderate disagreement') && (rg === 'Low spread' || rg === 'Moderate spread')) {
+        return 'Sufficiently stable';
+      }
+      if ((s === 'Low disagreement' || s === 'Moderate disagreement') && rg === 'High spread') {
+        return 'Possible isolated extreme response';
+      }
+      if (s === 'High disagreement' && (rg === 'Low spread' || rg === 'Moderate spread')) {
+        return 'General disagreement';
+      }
+      return 'Unstable result / review suggested';
+    }
+
+    function answerCompleteness(answers) {
+      const keys = allIndicatorKeys();
+      const answered = keys.filter(key => typeof answers[key] === 'number').length;
+      return { answered, total: keys.length, complete: answered === keys.length };
+    }
+
+    function scoreRespondent(respondent) {
+      const answers = respondent.answers || {};
+      const dimensionScores = {};
+
+      dimensions.forEach(dim => {
+        const values = dim.indicators.map((_, index) => answers[`${dim.id}_${index}`]);
+        dimensionScores[dim.id] = mean(values);
+      });
+
+      const overall = mean(Object.values(dimensionScores));
+      const accumulation = mean(temporalKeys().map(key => answers[key]));
+      return { dimensionScores, overall, accumulation };
+    }
+
+    function respondentFlags(respondent, projectMedianOverall = null) {
+      const answers = respondent.answers || {};
+      const keys = allIndicatorKeys();
+      const values = keys.map(k => answers[k]).filter(v => typeof v === 'number');
+      const flags = [];
+
+      if (values.length < keys.length) flags.push('Incomplete response');
+      if (values.length === keys.length) {
+        const unique = [...new Set(values)];
+        if (unique.length === 1) flags.push('Uniform response pattern');
+        if (unique.length === 1 && unique[0] === 0) flags.push('Extreme all-zero response');
+        if (unique.length === 1 && unique[0] === 4) flags.push('Extreme all-four response');
+      }
+
+      const scored = scoreRespondent(respondent);
+      if (projectMedianOverall !== null && scored.overall !== null && Math.abs(scored.overall - projectMedianOverall) >= 1.50) {
+        flags.push('Potential outlier vs project median');
+      }
+
+      return flags;
+    }
+
+    function getProjectAggregate() {
+      const scored = appState.respondents.map(r => ({ ...r, scores: scoreRespondent(r) }));
+      const areas = dimensions.map(dim => {
+        const values = scored.map(r => r.scores.dimensionScores[dim.id]);
+        const med = median(values);
+        const avg = mean(values);
+        const sd = sampleSd(values);
+        const r = range(values);
+        return {
+          id: dim.id,
+          name: dim.short,
+          median: med,
+          mean: avg,
+          sd,
+          range: r,
+          band: getBand(med),
+          sdFlag: sdFlag(sd),
+          rangeFlag: rangeFlag(r),
+          combined: combinedFlag(sd, r)
+        };
+      });
+
+      const overallValues = scored.map(r => r.scores.overall);
+      const accumulationValues = scored.map(r => r.scores.accumulation);
+
+      const overall = {
+        id: 'overall',
+        name: 'Overall KD',
+        median: median(overallValues),
+        mean: mean(overallValues),
+        sd: sampleSd(overallValues),
+        range: range(overallValues)
+      };
+      overall.band = getBand(overall.median);
+      overall.sdFlag = sdFlag(overall.sd);
+      overall.rangeFlag = rangeFlag(overall.range);
+      overall.combined = combinedFlag(overall.sd, overall.range);
+
+      const accumulation = {
+        id: 'accumulation',
+        name: 'Accumulation signal',
+        median: median(accumulationValues),
+        mean: mean(accumulationValues),
+        sd: sampleSd(accumulationValues),
+        range: range(accumulationValues)
+      };
+      accumulation.band = getBand(accumulation.median);
+      accumulation.sdFlag = sdFlag(accumulation.sd);
+      accumulation.rangeFlag = rangeFlag(accumulation.range);
+      accumulation.combined = combinedFlag(accumulation.sd, accumulation.range);
+
+      return { scored, areas, overall, accumulation };
+    }
+
+    function saveState() {
+      const data = {
+        projectName: document.getElementById('projectName').value,
+        currentAnswers: appState.currentAnswers,
+        respondents: appState.respondents,
+        activeDimension: appState.activeDimension
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        document.getElementById('projectName').value = data.projectName || '';
+        appState.currentAnswers = data.currentAnswers || {};
+        appState.respondents = data.respondents || [];
+        appState.activeDimension = data.activeDimension || 'kmp';
+      } catch (e) {
+        console.warn('Unable to load saved state', e);
+      }
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById('dimensionTabs');
+      tabs.innerHTML = '';
+      dimensions.forEach(dim => {
+        const btn = document.createElement('button');
+        btn.className = `tab ${appState.activeDimension === dim.id ? 'active' : ''}`;
+        btn.textContent = dim.short;
+        btn.addEventListener('click', () => {
+          appState.activeDimension = dim.id;
+          saveState();
+          render();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const dim = dimensions.find(d => d.id === appState.activeDimension);
+      container.innerHTML = `<h3>${dim.name}</h3>`;
+
+      dim.indicators.forEach((indicator, index) => {
+        const key = `${dim.id}_${index}`;
+        const isTemporal = dim.temporalIndexes.includes(index);
+        const q = document.createElement('div');
+        q.className = 'question';
+        q.innerHTML = `
+          <div class="question-title">
+            <strong>${index + 1}. ${indicator}</strong>
+            <span>${isTemporal ? '<span class="pill temporal">Temporal</span>' : ''}</span>
+          </div>
+          <div class="scale">
+            ${scale.map(s => `
+              <label>
+                <input type="radio" name="${key}" value="${s.value}" ${appState.currentAnswers[key] === s.value ? 'checked' : ''} />
+                ${s.label} <span class="muted">(${s.value})</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(q);
+      });
+
+      container.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.addEventListener('change', e => {
+          appState.currentAnswers[e.target.name] = Number(e.target.value);
+          saveState();
+          renderRespondents();
+          renderResults();
+        });
+      });
+    }
+
+    function renderRespondents() {
+      const container = document.getElementById('respondentsContainer');
+      if (!appState.respondents.length) {
+        container.innerHTML = '<p class="muted">No saved respondents yet. Complete the questionnaire and click “Start / Save Current Respondent”.</p>';
+        return;
+      }
+
+      const aggregate = getProjectAggregate();
+      const projectMedian = aggregate.overall.median;
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Respondent</th>
+              <th>Answered</th>
+              <th>KMP</th>
+              <th>KA</th>
+              <th>Org.</th>
+              <th>Outcomes</th>
+              <th>Overall</th>
+              <th>Accumulation</th>
+              <th>Flags</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${appState.respondents.map((r, i) => {
+              const scored = scoreRespondent(r);
+              const comp = answerCompleteness(r.answers);
+              const flags = respondentFlags(r, projectMedian);
+              return `
+                <tr>
+                  <td>${escapeHtml(r.name)}</td>
+                  <td>${comp.answered}/${comp.total}</td>
+                  <td class="score-cell">${round2(scored.dimensionScores.kmp)}</td>
+                  <td class="score-cell">${round2(scored.dimensionScores.ka)}</td>
+                  <td class="score-cell">${round2(scored.dimensionScores.org)}</td>
+                  <td class="score-cell">${round2(scored.dimensionScores.outcomes)}</td>
+                  <td class="score-cell"><strong>${round2(scored.overall)}</strong></td>
+                  <td class="score-cell">${round2(scored.accumulation)}</td>
+                  <td>${flags.length ? flags.map(f => `<span class="pill flag">${f}</span>`).join('') : '<span class="pill good">No flag</span>'}</td>
+                  <td><button class="light respondent-load" data-index="${i}">Load</button><button class="danger respondent-delete" data-index="${i}">Delete</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderResults() {
+      const container = document.getElementById('resultsContainer');
+      const respondentCount = appState.respondents.length;
+
+      if (!respondentCount) {
+        const tempRespondent = { name: 'Current unsaved response', answers: appState.currentAnswers };
+        const comp = answerCompleteness(tempRespondent.answers);
+        if (!comp.answered) {
+          container.innerHTML = '<p class="muted">No results yet. Complete at least one assessment response.</p>';
+          return;
+        }
+        container.innerHTML = singleResultHtml(tempRespondent, true);
+        return;
+      }
+
+      if (respondentCount === 1) {
+        container.innerHTML = singleResultHtml(appState.respondents[0], false);
+        return;
+      }
+
+      container.innerHTML = multiResultHtml();
+    }
+
+    function singleResultHtml(respondent, unsaved) {
+      const scored = scoreRespondent(respondent);
+      const comp = answerCompleteness(respondent.answers);
+      const rows = dimensions.map(dim => {
+        const score = scored.dimensionScores[dim.id];
+        const band = getBand(score);
+        return `<tr class="${band.className}"><td>${dim.short}</td><td class="score-cell">${round2(score)}</td><td>${band.label}</td><td>${band.text}</td></tr>`;
+      }).join('');
+      const overallBand = getBand(scored.overall);
+      const accumulationBand = getBand(scored.accumulation);
+
+      return `
+        ${unsaved ? '<div class="notice"><strong>Preview:</strong> This result is based on the current unsaved answers.</div>' : ''}
+        ${comp.complete ? '<div class="ok-notice">Response is complete.</div>' : `<div class="notice">Response is incomplete: ${comp.answered}/${comp.total} indicators answered.</div>`}
+        <h3>Single-assessor diagnostic result</h3>
+        <p class="muted">This output is indicative and should not be treated as a validated project-level measurement.</p>
+        <div class="grid">
+          <div class="span-6 card">
+            <h4>Overall KD score</h4>
+            <div class="summary-number">${round2(scored.overall)}</div>
+            <span class="pill">${overallBand.label} KD signal</span>
+            <p>${overallBand.text}</p>
+          </div>
+          <div class="span-6 card">
+            <h4>Accumulation signal</h4>
+            <div class="summary-number">${round2(scored.accumulation)}</div>
+            <span class="pill temporal">${accumulationBand.label} accumulation signal</span>
+            <p>${accumulationBand.text}</p>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Dimension</th><th>Score</th><th>KD signal</th><th>Interpretation</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${highestDimensionNote(scored.dimensionScores)}
+      `;
+    }
+
+    function multiResultHtml() {
+      const aggregate = getProjectAggregate();
+      const allAreas = [...aggregate.areas, aggregate.overall, aggregate.accumulation];
+      return `
+        <h3>Multiple-respondent project-level result</h3>
+        <p class="muted">Median is the primary result. Mean is supporting. SD and range indicate agreement/spread, not KD severity.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Median</th>
+              <th>Mean</th>
+              <th>SD</th>
+              <th>Range</th>
+              <th>KD signal</th>
+              <th>SD flag</th>
+              <th>Range flag</th>
+              <th>Combined interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allAreas.map(area => `
+              <tr class="${area.band.className}">
+                <td><strong>${area.name}</strong></td>
+                <td class="score-cell"><strong>${round2(area.median)}</strong></td>
+                <td class="score-cell">${round2(area.mean)}</td>
+                <td class="score-cell">${round2(area.sd)}</td>
+                <td class="score-cell">${round2(area.range)}</td>
+                <td>${area.band.label}</td>
+                <td><span class="pill ${area.sdFlag.className}">${area.sdFlag.level}</span></td>
+                <td><span class="pill ${area.rangeFlag.className}">${area.rangeFlag.level}</span></td>
+                <td>${area.combined}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        ${multiInterpretationNote(aggregate)}
+      `;
+    }
+
+    function highestDimensionNote(dimensionScores) {
+      const entries = Object.entries(dimensionScores).filter(([_, v]) => v !== null);
+      if (!entries.length) return '';
+      entries.sort((a, b) => b[1] - a[1]);
+      const [dimId, score] = entries[0];
+      const dim = dimensions.find(d => d.id === dimId);
+      const band = getBand(score);
+      return `
+        <div class="notice">
+          <strong>Suggested focus:</strong> The highest-scoring dimension is <strong>${dim.short}</strong> (${round2(score)}, ${band.label}). Further analysis should start from this area, while considering that this is only a diagnostic signal.
+        </div>
+      `;
+    }
+
+    function multiInterpretationNote(aggregate) {
+      const highDisagreement = [...aggregate.areas, aggregate.overall, aggregate.accumulation]
+        .filter(area => area.sdFlag.level === 'High disagreement' || area.rangeFlag.level === 'High spread');
+      const highestDim = aggregate.areas.slice().sort((a, b) => (b.median || 0) - (a.median || 0))[0];
+      const accumulationHigh = aggregate.accumulation.median !== null && aggregate.accumulation.median > 2.40;
+      return `
+        <div class="${highDisagreement.length ? 'notice' : 'ok-notice'}">
+          <strong>Summary:</strong> Overall median KD score is <strong>${round2(aggregate.overall.median)}</strong> (${aggregate.overall.band.label}).
+          Highest dimension median is <strong>${highestDim.name}</strong> at <strong>${round2(highestDim.median)}</strong> (${highestDim.band.label}).
+          ${accumulationHigh ? 'The accumulation signal is high, suggesting that knowledge deficiencies may persist or recur over time.' : 'The accumulation signal does not dominate the result.'}
+          ${highDisagreement.length ? 'Some areas show high disagreement or spread; respondent-level results should be reviewed before treating the assessment as conclusive.' : 'Agreement indicators do not suggest major instability.'}
+        </div>
+      `;
+    }
+
+    function saveCurrentRespondent() {
+      const nameInput = document.getElementById('respondentName');
+      const name = nameInput.value.trim() || `Respondent ${appState.respondents.length + 1}`;
+      const comp = answerCompleteness(appState.currentAnswers);
+      if (!comp.answered) {
+        showActionMessage('Please answer at least one indicator before saving a respondent.', 'danger');
+        return;
+      }
+      if (!comp.complete) {
+        showActionMessage(`Saved incomplete response (${comp.answered}/${comp.total}). It will be flagged in the respondent table.`, 'warning');
+      }
+      appState.respondents.push({
+        name,
+        answers: { ...appState.currentAnswers },
+        savedAt: new Date().toISOString()
+      });
+      appState.currentAnswers = {};
+      nameInput.value = '';
+      saveState();
+      render();
+    }
+
+    function loadRespondent(index) {
+      const respondent = appState.respondents[index];
+      if (!respondent) return;
+      appState.currentAnswers = { ...respondent.answers };
+      document.getElementById('respondentName').value = respondent.name;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRespondent(index) {
+      const respondent = appState.respondents[index];
+      if (!respondent) return;
+      appState.respondents.splice(index, 1);
+      saveState();
+      render();
+    }
+
+    function clearCurrentAnswers() {
+      appState.currentAnswers = {};
+      saveState();
+      showActionMessage('Current unsaved answers were cleared.', 'warning');
+      render();
+    }
+
+    function resetAll() {
+      appState.currentAnswers = {};
+      appState.respondents = [];
+      document.getElementById('projectName').value = '';
+      document.getElementById('respondentName').value = '';
+      localStorage.removeItem(STORAGE_KEY);
+      showActionMessage('All project data was reset.', 'warning');
+      render();
+    }
+
+    function loadDemoCase() {
+      document.getElementById('projectName').value = 'Demo Case Study';
+
+      function buildAnswers(base, temporalBoost = 0, dimensionOverrides = {}) {
+        const answers = {};
+        dimensions.forEach(dim => {
+          dim.indicators.forEach((_, idx) => {
+            const key = `${dim.id}_${idx}`;
+            let value = base;
+            if (dimensionOverrides[dim.id] !== undefined) value = dimensionOverrides[dim.id];
+            if (dim.temporalIndexes.includes(idx)) value = Math.min(4, Math.max(0, value + temporalBoost));
+            answers[key] = Math.min(4, Math.max(0, value));
+          });
+        });
+        return answers;
+      }
+
+      appState.respondents = [
+        { name: 'PM', answers: buildAnswers(2, 1, { kmp: 3, ka: 2, org: 2, outcomes: 2 }), savedAt: new Date().toISOString() },
+        { name: 'Developer', answers: buildAnswers(2, 1, { kmp: 2, ka: 3, org: 2, outcomes: 2 }), savedAt: new Date().toISOString() },
+        { name: 'QA', answers: buildAnswers(2, 0, { kmp: 2, ka: 2, org: 2, outcomes: 3 }), savedAt: new Date().toISOString() },
+        { name: 'Architect', answers: buildAnswers(2, 1, { kmp: 3, ka: 3, org: 2, outcomes: 2 }), savedAt: new Date().toISOString() },
+        { name: 'Extreme demo respondent', answers: buildAnswers(4, 0), savedAt: new Date().toISOString() }
+      ];
+      appState.currentAnswers = {};
+      saveState();
+      render();
+    }
+
+    function showActionMessage(message, type = 'info') {
+      let box = document.getElementById('actionMessage');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'actionMessage';
+        const firstCard = document.querySelector('main .card');
+        firstCard.insertBefore(box, firstCard.children[1]);
+      }
+      const className = type === 'danger' ? 'danger-notice' : type === 'warning' ? 'notice' : 'ok-notice';
+      box.className = className;
+      box.textContent = message;
+      window.setTimeout(() => {
+        if (box) box.className = 'hidden';
+      }, 3500);
+    }
+
+    function exportJson() {
+      const exportData = {
+        projectName: document.getElementById('projectName').value,
+        exportedAt: new Date().toISOString(),
+        respondents: appState.respondents,
+        aggregate: getProjectAggregate()
+      };
+      downloadFile('knowledge-debt-assessment.json', JSON.stringify(exportData, null, 2), 'application/json');
+    }
+
+    function exportCsv() {
+      const headers = ['Respondent', 'KMP', 'KA', 'Organizational Capabilities', 'Business Outcomes', 'Overall KD', 'Accumulation'];
+      const rows = appState.respondents.map(r => {
+        const s = scoreRespondent(r);
+        return [
+          r.name,
+          round2(s.dimensionScores.kmp),
+          round2(s.dimensionScores.ka),
+          round2(s.dimensionScores.org),
+          round2(s.dimensionScores.outcomes),
+          round2(s.overall),
+          round2(s.accumulation)
+        ];
+      });
+      const csv = [headers, ...rows]
+        .map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      downloadFile('knowledge-debt-respondent-scores.csv', csv, 'text/csv');
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function render() {
+      renderTabs();
+      renderQuestions();
+      renderRespondents();
+      renderResults();
+    }
+
+    document.getElementById('newRespondentBtn').addEventListener('click', saveCurrentRespondent);
+    document.getElementById('clearCurrentBtn').addEventListener('click', clearCurrentAnswers);
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    document.getElementById('loadDemoBtn').addEventListener('click', loadDemoCase);
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('projectName').addEventListener('input', saveState);
+
+    document.getElementById('respondentsContainer').addEventListener('click', (event) => {
+      const loadButton = event.target.closest('.respondent-load');
+      const deleteButton = event.target.closest('.respondent-delete');
+      if (loadButton) {
+        loadRespondent(Number(loadButton.dataset.index));
+      }
+      if (deleteButton) {
+        deleteRespondent(Number(deleteButton.dataset.index));
+      }
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
