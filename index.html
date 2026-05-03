@@ -412,10 +412,12 @@
     </section>
 
     <section class="card">
-      <h2>7. Export</h2>
+      <h2>7. Export / Import</h2>
       <button id="exportJsonBtn">Export JSON</button>
       <button id="exportCsvBtn" class="secondary">Export Respondent Scores CSV</button>
-      <p class="muted">Exports are generated locally in your browser. No data is sent anywhere.</p>
+      <button id="importJsonBtn" class="light">Import JSON</button>
+      <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+      <p class="muted">Exports and imports are generated locally in your browser. No data is sent anywhere. Imported JSON replaces the current project data after confirmation.</p>
     </section>
   </main>
 
@@ -1051,12 +1053,112 @@
 
     function exportJson() {
       const exportData = {
+        tool: 'Knowledge Debt Assessment Tool',
+        version: '1.1-json-import',
         projectName: document.getElementById('projectName').value,
         exportedAt: new Date().toISOString(),
+        activeDimension: appState.activeDimension,
+        currentAnswers: appState.currentAnswers,
         respondents: appState.respondents,
         aggregate: getProjectAggregate()
       };
       downloadFile('knowledge-debt-assessment.json', JSON.stringify(exportData, null, 2), 'application/json');
+    }
+
+    function importJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(loadEvent) {
+        try {
+          const parsed = JSON.parse(loadEvent.target.result);
+          importAssessmentData(parsed);
+        } catch (error) {
+          showActionMessage('Import failed. The selected file is not valid JSON.', 'danger');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = function() {
+        showActionMessage('Import failed. The selected file could not be read.', 'danger');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function importAssessmentData(data) {
+      if (!data || typeof data !== 'object') {
+        showActionMessage('Import failed. The JSON file does not contain assessment data.', 'danger');
+        return;
+      }
+
+      const importedRespondents = Array.isArray(data.respondents)
+        ? data.respondents.map((respondent, index) => normalizeImportedRespondent(respondent, index)).filter(Boolean)
+        : [];
+
+      const importedCurrentAnswers = normalizeImportedAnswers(data.currentAnswers || {});
+      const hasImportableData = importedRespondents.length || Object.keys(importedCurrentAnswers).length;
+      if (!hasImportableData) {
+        showActionMessage('Import failed. No respondent answers were found in the JSON file.', 'danger');
+        return;
+      }
+
+      const hasExistingData = Boolean(
+        document.getElementById('projectName').value.trim() ||
+        appState.respondents.length ||
+        answerCompleteness(appState.currentAnswers).answered
+      );
+
+      if (hasExistingData && !window.confirm('Importing JSON will replace the current project name, current answers, and saved respondents. Continue?')) {
+        showActionMessage('Import cancelled. Current data was kept.', 'warning');
+        return;
+      }
+
+      document.getElementById('projectName').value = typeof data.projectName === 'string' ? data.projectName : '';
+      appState.respondents = importedRespondents;
+      appState.currentAnswers = importedCurrentAnswers;
+
+      if (typeof data.activeDimension === 'string' && dimensions.some(dim => dim.id === data.activeDimension)) {
+        appState.activeDimension = data.activeDimension;
+      } else {
+        appState.activeDimension = 'kmp';
+      }
+
+      document.getElementById('respondentName').value = '';
+      saveState();
+      render();
+      showActionMessage(`Imported ${importedRespondents.length} respondent(s) from JSON.`, 'info');
+    }
+
+    function normalizeImportedRespondent(respondent, index) {
+      if (!respondent || typeof respondent !== 'object') return null;
+      const answers = normalizeImportedAnswers(respondent.answers || {});
+      if (!Object.keys(answers).length) return null;
+
+      return {
+        name: typeof respondent.name === 'string' && respondent.name.trim()
+          ? respondent.name.trim()
+          : `Imported Respondent ${index + 1}`,
+        answers,
+        savedAt: typeof respondent.savedAt === 'string' ? respondent.savedAt : new Date().toISOString()
+      };
+    }
+
+    function normalizeImportedAnswers(rawAnswers) {
+      const allowedKeys = new Set(allIndicatorKeys());
+      const normalized = {};
+
+      if (!rawAnswers || typeof rawAnswers !== 'object') return normalized;
+
+      Object.entries(rawAnswers).forEach(([key, value]) => {
+        const numericValue = Number(value);
+        if (allowedKeys.has(key) && Number.isInteger(numericValue) && numericValue >= 0 && numericValue <= 4) {
+          normalized[key] = numericValue;
+        }
+      });
+
+      return normalized;
     }
 
     function exportCsv() {
@@ -1113,6 +1215,8 @@
     document.getElementById('loadDemoBtn').addEventListener('click', loadDemoCase);
     document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
     document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importJsonInput').click());
+    document.getElementById('importJsonInput').addEventListener('change', importJson);
     document.getElementById('projectName').addEventListener('input', saveState);
 
     document.getElementById('respondentsContainer').addEventListener('click', (event) => {
